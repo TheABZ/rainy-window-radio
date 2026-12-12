@@ -35,6 +35,9 @@
   const audioError = byId("audio-error");
   const thunderStatus = byId("thunder-status");
   const theme = byId("theme");
+  const sleepTimer = byId("sleep-timer");
+  const sleepCountdown = byId("sleep-countdown");
+  const lamp = byId("desk-lamp");
   const levelNames = ["master", "rain", "thunder", "vinyl", "ambient"];
   const levels = Object.fromEntries(levelNames.map(name => [name, preset[name] / 100]));
   const audio = new RainyWindowAudio(levels, syncAudio);
@@ -43,6 +46,35 @@
   let busy = false;
   let strikeTimer;
   let strikeMessage = "";
+  let sleepEnd = null;
+  let sleepTick;
+
+  function updateSleepTimer() {
+    clearTimeout(sleepTick);
+    const duration = Number(sleepTimer.value) * 60;
+    sleepCountdown.hidden = duration === 0;
+    if (!duration) return;
+    if (audio.playing && sleepEnd === null) {
+      sleepEnd = audio.playbackTime + duration;
+      audio.setSleepFade(sleepEnd);
+    }
+    const remaining = sleepEnd === null ? duration : Math.max(0, Math.ceil(sleepEnd - audio.playbackTime));
+    if (remaining === 0 && audio.playing && !busy) {
+      sleepTimer.value = "0";
+      sleepCountdown.hidden = true;
+      sleepEnd = null;
+      setPlayback(false).then(() => {
+        if (sleepEnd === null) audio.setSleepFade(null);
+      });
+      return;
+    }
+    const minutes = Math.floor(remaining / 60);
+    const seconds = String(remaining % 60).padStart(2, "0");
+    const time = minutes + ":" + seconds;
+    const display = audio.playing ? time : time + (sleepEnd === null ? " · Ready" : " · Paused");
+    if (sleepCountdown.textContent !== display) sleepCountdown.textContent = display;
+    if (audio.playing) sleepTick = setTimeout(updateSleepTimer, 250);
+  }
 
   function updateThunderStatus() {
     let message = strikeMessage;
@@ -76,6 +108,7 @@
       strikeMessage = "";
       updateThunderStatus();
     }
+    updateSleepTimer();
   }
 
   async function setPlayback(playing) {
@@ -89,8 +122,8 @@
       audioError.textContent = "Audio could not start. Try Play Audio again in a Web Audio–enabled browser.";
       audioError.hidden = false;
     } finally {
-      syncAudio();
       busy = false;
+      syncAudio();
     }
   }
 
@@ -136,6 +169,16 @@
     updateTheme();
     savePreset();
   });
+  sleepTimer.addEventListener("change", () => {
+    sleepEnd = null;
+    audio.setSleepFade(null);
+    updateSleepTimer();
+  });
+  document.addEventListener("visibilitychange", updateSleepTimer);
+  lamp.addEventListener("click", () => {
+    lamp.setAttribute("aria-pressed", scene.toggleLamp());
+  });
+  byId("coffee-mug").addEventListener("click", () => scene.burstSteam());
 
   const toggleAudio = () => setPlayback(!audio.playing);
   const lightning = async () => {
@@ -163,4 +206,8 @@
       lightning();
     }
   });
+
+  if (window.isSecureContext && "serviceWorker" in navigator && /^(http|https):$/.test(location.protocol)) {
+    navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Offline setup unavailable", error));
+  }
 })();

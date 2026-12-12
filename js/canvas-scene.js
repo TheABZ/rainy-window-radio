@@ -41,6 +41,8 @@ class RainyWindowScene {
     this.skyline = this.createSkyline();
     this.outside = this.createLayer();
     this.room = this.createLayer();
+    this.lampOn = true;
+    this.steam = [];
     this.setTheme(theme);
     this.paintRoom(this.room.getContext("2d"));
     this.render(performance.now());
@@ -195,6 +197,7 @@ class RainyWindowScene {
   }
 
   paintRoom(ctx) {
+    ctx.clearRect(0, 0, this.width, this.height);
     const rect = (color, x, y, w, h) => {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
@@ -237,19 +240,20 @@ class RainyWindowScene {
     }
     ctx.globalAlpha = 1;
 
-    // The lamp, side of the mug, and broad spill are kept on the foreground layer.
-    const glow = ctx.createRadialGradient(74, 154, 3, 74, 154, 109);
-    glow.addColorStop(0, "#ffc17580");
-    glow.addColorStop(0.33, "#f4ad6153");
-    glow.addColorStop(0.72, "#f99d4720");
-    glow.addColorStop(1, "#ed844000");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 45, 184, 211);
-    const wash = ctx.createRadialGradient(73, 222, 5, 73, 222, 78);
-    wash.addColorStop(0, "#ffc1838e");
-    wash.addColorStop(1, "#ff995000");
-    ctx.fillStyle = wash;
-    ctx.fillRect(0, 219, 165, 21);
+    if (this.lampOn) {
+      const glow = ctx.createRadialGradient(74, 154, 3, 74, 154, 109);
+      glow.addColorStop(0, "#ffc17580");
+      glow.addColorStop(0.33, "#f4ad6153");
+      glow.addColorStop(0.72, "#f99d4720");
+      glow.addColorStop(1, "#ed844000");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 45, 184, 211);
+      const wash = ctx.createRadialGradient(73, 222, 5, 73, 222, 78);
+      wash.addColorStop(0, "#ffc1838e");
+      wash.addColorStop(1, "#ff995000");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 219, 165, 21);
+    }
 
     poly("#32222a", [[43, 232], [54, 227], [87, 227], [102, 232], [88, 235], [49, 235]]);
     poly("#684045", [[52, 227], [62, 223], [82, 223], [91, 227], [91, 230], [52, 230]]);
@@ -260,12 +264,12 @@ class RainyWindowScene {
     rect("#573540", 70, 116, 6, 5);
     rect("#d39163", 71, 115, 3, 3);
     poly("#3f2c34", [[60, 120], [86, 120], [87, 124], [91, 124], [91, 129], [95, 129], [95, 135], [101, 135], [101, 142], [107, 142], [107, 151], [38, 151], [38, 146], [43, 146], [43, 139], [47, 139], [47, 133], [51, 133], [51, 127], [56, 127], [56, 123], [60, 123]]);
-    poly("#e6a064", [[61, 122], [84, 122], [84, 126], [88, 126], [88, 131], [92, 131], [92, 137], [98, 137], [98, 144], [104, 144], [104, 150], [41, 150], [41, 147], [46, 147], [46, 141], [50, 141], [50, 135], [54, 135], [54, 129], [59, 129], [59, 125], [61, 125]]);
-    poly("#ffc484", [[62, 124], [79, 124], [88, 149], [48, 149]]);
-    poly("#ffda99", [[68, 124], [75, 124], [79, 149], [59, 149]]);
+    poly(this.lampOn ? "#e6a064" : "#62434a", [[61, 122], [84, 122], [84, 126], [88, 126], [88, 131], [92, 131], [92, 137], [98, 137], [98, 144], [104, 144], [104, 150], [41, 150], [41, 147], [46, 147], [46, 141], [50, 141], [50, 135], [54, 135], [54, 129], [59, 129], [59, 125], [61, 125]]);
+    poly(this.lampOn ? "#ffc484" : "#765057", [[62, 124], [79, 124], [88, 149], [48, 149]]);
+    poly(this.lampOn ? "#ffda99" : "#805a5e", [[68, 124], [75, 124], [79, 149], [59, 149]]);
     rect("#ac6d55", 38, 150, 69, 3);
-    rect("#ffda9a", 45, 153, 55, 2);
-    rect("#fff0b7", 64, 154, 18, 2);
+    rect(this.lampOn ? "#ffda9a" : "#69444b", 45, 153, 55, 2);
+    rect(this.lampOn ? "#fff0b7" : "#79525a", 64, 154, 18, 2);
     rect("#9f624d", 52, 155, 40, 2);
 
     // A closed book under the cup and a small plant catch the edge of the light.
@@ -298,6 +302,24 @@ class RainyWindowScene {
     poly("#465c54", [[398, 190], [391, 179], [392, 172], [397, 176], [401, 183]]);
     rect("#77917a", 406, 178, 4, 1);
     rect("#658271", 388, 187, 4, 1);
+  }
+
+  toggleLamp() {
+    this.lampOn = !this.lampOn;
+    this.paintRoom(this.room.getContext("2d"));
+    return this.lampOn;
+  }
+
+  burstSteam() {
+    const now = performance.now();
+    this.steam = Array.from({ length: 42 }, (_, index) => ({
+      x: this.random(333, 348),
+      drift: this.random(-4, 9),
+      speed: this.random(13, 23),
+      phase: this.random(0, Math.PI * 2),
+      life: this.random(1.2, 2.35),
+      start: now + index * 12
+    }));
   }
 
   rainStreak(initial = false) {
@@ -413,6 +435,16 @@ class RainyWindowScene {
       ctx.globalAlpha = (1 - i / 26) * 0.39;
       ctx.fillRect(340 + Math.floor(x), 202 - Math.floor(distance), i < 12 ? 1 : 2, 1);
     }
+    this.steam = this.steam.filter(particle => now - particle.start < particle.life * 1000);
+    this.steam.forEach((particle, index) => {
+      const age = (now - particle.start) / 1000;
+      if (age < 0) return;
+      const motion = this.reducedMotion.matches ? 0.28 : age;
+      const x = particle.x + particle.drift * motion + Math.sin(particle.phase + motion * 3) * 3;
+      const y = 202 - particle.speed * motion - (this.reducedMotion.matches ? index % 8 : 0);
+      ctx.globalAlpha = Math.min(1, age * 9) * (1 - age / particle.life) * 0.65;
+      ctx.fillRect(Math.floor(x), Math.floor(y), 2, 1 + (index % 2));
+    });
     ctx.globalAlpha = 1;
   }
 }

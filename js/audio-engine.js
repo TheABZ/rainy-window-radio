@@ -15,6 +15,27 @@ class RainyWindowAudio {
     return this.context?.state === "running";
   }
 
+  get playbackTime() {
+    return this.context?.currentTime ?? 0;
+  }
+
+  setSleepFade(end) {
+    if (!this.sleepVolume) return;
+    const now = this.playbackTime;
+    const gain = this.sleepVolume.gain;
+    const current = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(current, now);
+    if (end === null) {
+      gain.setTargetAtTime(1, now, 0.08);
+      return;
+    }
+    const fadeStart = Math.max(now, end - 15);
+    gain.setTargetAtTime(1, now, 0.08);
+    gain.setValueAtTime(1, fadeStart);
+    gain.linearRampToValueAtTime(0, end);
+  }
+
   async play() {
     if (!this.context) this.initialize();
     await this.context.resume();
@@ -91,7 +112,8 @@ class RainyWindowAudio {
     const compressor = context.createDynamicsCompressor();
     compressor.threshold.value = -18;
     compressor.ratio.value = 7;
-    this.master.connect(compressor).connect(context.destination);
+    this.sleepVolume = this.gain();
+    this.master.connect(compressor).connect(this.sleepVolume).connect(context.destination);
 
     this.rainBus = this.gain(0);
     this.thunderBus = this.gain(0);

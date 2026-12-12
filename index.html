@@ -6,11 +6,13 @@
   <meta name="theme-color" content="#141219">
   <meta name="description" content="A procedural rainy-night window and a live ambient sound mixer.">
   <title>Rainy Window Radio</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/style.css?v=2">
-  <script defer src="js/audio-engine.js?v=2"></script>
-  <script defer src="js/canvas-scene.js?v=2"></script>
-  <script defer src="js/main.js?v=2"></script>
+  <link rel="icon" href="icons/radio-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/radio-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script defer src="js/audio-engine.js?v=3"></script>
+  <script defer src="js/canvas-scene.js?v=3"></script>
+  <script defer src="js/main.js?v=3"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -25,6 +27,7 @@
     <symbol id="icon-vinyl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M6 12a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6"/></symbol>
     <symbol id="icon-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></symbol>
     <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
     <symbol id="icon-headphones" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-16 0h3v6H5a1 1 0 0 1-1-1Zm16 0h-3v6h2a1 1 0 0 0 1-1Z"/></symbol>
     <symbol id="icon-external" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
@@ -46,9 +49,13 @@
 
     <main class="studio">
       <section class="scene-shell" aria-label="Rainy night window">
-        <canvas id="scene" width="432" height="256" role="img" aria-label="Pixel art of a warm lamp and a steaming mug overlooking a rainy city at night">
-          A warm lamp and a steaming mug overlook a rainy city at night.
-        </canvas>
+        <div class="scene-art">
+          <canvas id="scene" width="432" height="256" role="img" aria-label="Pixel art of a desk lamp and a steaming mug overlooking a rainy city at night">
+            A desk lamp and a steaming mug overlook a rainy city at night.
+          </canvas>
+          <button class="scene-prop desk-lamp" id="desk-lamp" type="button" aria-label="Desk lamp" aria-pressed="true" title="Toggle lamp"></button>
+          <button class="scene-prop coffee-mug" id="coffee-mug" type="button" aria-label="Release steam from coffee mug" title="Release steam"></button>
+        </div>
         <div class="scene-top">
           <span class="scene-tag"><span></span> LIVE SCENE</span>
           <span class="scene-theme" id="scene-theme">MIDNIGHT BLUE</span>
@@ -100,6 +107,19 @@
               <option value="midnight">Midnight Blue</option>
               <option value="amber">Warm Amber</option>
               <option value="neon">Cyberpunk Neon</option>
+            </select>
+            <svg class="icon"><use href="#icon-chevron"/></svg>
+          </div>
+        </div>
+        <div class="sleep">
+          <label for="sleep-timer"><svg class="icon"><use href="#icon-clock"/></svg> Sleep Timer</label>
+          <output id="sleep-countdown" for="sleep-timer" role="timer" aria-label="Sleep timer remaining" hidden></output>
+          <div class="sleep-field">
+            <select id="sleep-timer">
+              <option value="0">Off</option>
+              <option value="15">15m</option>
+              <option value="30">30m</option>
+              <option value="60">60m</option>
             </select>
             <svg class="icon"><use href="#icon-chevron"/></svg>
           </div>
