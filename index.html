@@ -9,10 +9,10 @@
   <link rel="icon" href="icons/radio-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/radio-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=3">
-  <script defer src="js/audio-engine.js?v=3"></script>
-  <script defer src="js/canvas-scene.js?v=3"></script>
-  <script defer src="js/main.js?v=3"></script>
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <script defer src="js/audio-engine.js?v=4"></script>
+  <script defer src="js/canvas-scene.js?v=4"></script>
+  <script defer src="js/main.js?v=4"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,6 +31,7 @@
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
     <symbol id="icon-headphones" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-16 0h3v6H5a1 1 0 0 1-1-1Zm16 0h-3v6h2a1 1 0 0 0 1-1Z"/></symbol>
     <symbol id="icon-external" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="icon-install" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
   </svg>
 
   <div class="app">
@@ -134,7 +135,10 @@
     <footer class="footer">
       <p><span id="audio-indicator"></span><span id="audio-status" role="status">Audio on standby</span></p>
       <p class="shortcuts"><span><kbd>Space</kbd> Play / pause</span><span><kbd>H</kbd> Hide UI</span><span><kbd>L</kbd> Lightning</span></p>
-      <a href="https://github.com/TheABZ/rainy-window-radio">View on GitHub <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+      <div class="footer-actions">
+        <button class="button install-button" id="install-app" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-install"/></svg> Install app</button>
+        <a href="https://github.com/TheABZ/rainy-window-radio">View on GitHub <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+      </div>
     </footer>
   </div>
   <button class="button restore" id="restore-controls" type="button" aria-controls="mixer" hidden><svg class="icon"><use href="#icon-eye"/></svg> Show UI <kbd>H</kbd></button>

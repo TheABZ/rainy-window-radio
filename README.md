@@ -15,7 +15,7 @@ A rainy pixel-art city seen from a quiet apartment window. Mix rain, thunder, vi
 
 Open `index.html` in a modern browser, or serve the repository root with `python3 -m http.server 3000` and open `http://localhost:3000/`. Select **Click to Start Audio** to enable sound.
 
-For offline use, open the live demo while online and let it load. Use your browser’s **Install app** or **Add to Home Screen** option when available. The service worker requires HTTPS or localhost. The browser still asks for a playback gesture on a fresh launch.
+For offline use, open the live demo while online and let it load. Select **Install app** in the footer when offered, or use your browser’s **Install app** or **Add to Home Screen** option. The service worker requires HTTPS or localhost. The browser still asks for a playback gesture on a fresh launch.
 
 For GitHub Pages, use **Settings → Pages**, choose **Deploy from a branch**, and publish `main` from `/ (root)`.
 
@@ -29,6 +29,8 @@ For GitHub Pages, use **Settings → Pages**, choose **Deploy from a branch**, a
 | Tab, then Enter or Space | Focus and use controls, including the lamp and the coffee mug. |
 
 Automatic lightning and continuous rain motion respect the browser’s reduced-motion preference.
+
+After starting audio, you can also play or pause from your device’s media controls on supported browsers.
 
 ## Web Audio architecture
 

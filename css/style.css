@@ -97,6 +97,9 @@ select { appearance: none; width: 100%; height: 36px; padding: 0 28px 0 28px; bo
 .footer { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--muted); font-size: 11px; }
 .footer p, .shortcuts span { display: flex; align-items: center; gap: 7px; }
 .footer .shortcuts { gap: 17px; }
+.footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px 12px; }
+.install-button { min-height: 28px; gap: 5px; font-size: inherit; padding: 0 8px; }
+.install-button .icon { width: 14px; height: 14px; }
 #audio-indicator { background: #806b84; box-shadow: none; }
 #audio-indicator.on { background: #9bc69e; box-shadow: 0 0 8px #9bc69e70; }
 .footer a { display: inline-flex; align-items: center; gap: 3px; color: #cebacf; text-decoration: none; }

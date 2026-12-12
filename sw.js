@@ -2,14 +2,14 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "rainy-window-radio:" + scope + ":";
-const cacheName = cachePrefix + "3";
+const cacheName = cachePrefix + "4";
 const home = new URL("./", scope).href;
 const index = new URL("index.html", scope).href;
 const assets = new Set([
-  "css/style.css?v=3",
-  "js/audio-engine.js?v=3",
-  "js/canvas-scene.js?v=3",
-  "js/main.js?v=3",
+  "css/style.css?v=4",
+  "js/audio-engine.js?v=4",
+  "js/canvas-scene.js?v=4",
+  "js/main.js?v=4",
   "manifest.webmanifest",
   "icons/radio-192.png",
   "icons/radio-512.png"

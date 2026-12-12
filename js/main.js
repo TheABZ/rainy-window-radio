@@ -32,6 +32,7 @@
   const transport = byId("transport");
   const hideButton = byId("hide-controls");
   const restoreButton = byId("restore-controls");
+  const installButton = byId("install-app");
   const audioError = byId("audio-error");
   const thunderStatus = byId("thunder-status");
   const theme = byId("theme");
@@ -48,6 +49,29 @@
   let strikeMessage = "";
   let sleepEnd = null;
   let sleepTick;
+  const mediaSession = navigator.mediaSession;
+  let installPrompt = null;
+
+  function setupMediaSession() {
+    if (!mediaSession) return;
+    if (typeof MediaMetadata === "function") {
+      mediaSession.metadata = new MediaMetadata({
+        title: "Rainy Window Radio",
+        artwork: [192, 512].map(size => ({
+          src: new URL("icons/radio-" + size + ".png", document.baseURI).href,
+          sizes: size + "x" + size,
+          type: "image/png"
+        }))
+      });
+    }
+    for (const [action, playing] of [["play", true], ["pause", false]]) {
+      try {
+        mediaSession.setActionHandler(action, () => setPlayback(playing));
+      } catch {
+        // Some browsers expose Media Session without these actions.
+      }
+    }
+  }
 
   function updateSleepTimer() {
     clearTimeout(sleepTick);
@@ -97,7 +121,11 @@
 
   function syncAudio() {
     const playing = audio.playing;
-    if (playing) everPlayed = true;
+    if (playing && !everPlayed) {
+      everPlayed = true;
+      setupMediaSession();
+    }
+    if (mediaSession && everPlayed) mediaSession.playbackState = playing ? "playing" : "paused";
     audioOverlay.hidden = everPlayed;
     byId("transport-label").textContent = playing ? "Pause Audio" : "Play Audio";
     byId("transport-icon").setAttribute("href", playing ? "#icon-pause" : "#icon-play");
@@ -191,6 +219,27 @@
   hideButton.addEventListener("click", toggleControls);
   restoreButton.addEventListener("click", toggleControls);
   byId("lightning").addEventListener("click", lightning);
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    const prompt = installPrompt;
+    installPrompt = null;
+    installButton.hidden = true;
+    try {
+      await prompt.prompt();
+    } catch {
+      // The browser can revoke the prompt. Its install menu remains available.
+    }
+  });
 
   document.addEventListener("keydown", event => {
     if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
