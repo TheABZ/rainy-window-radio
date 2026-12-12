@@ -51,13 +51,13 @@
     byId("audio-status").textContent = playing ? "Audio playing" : everPlayed ? "Audio paused" : "Audio on standby";
   }
 
-  async function toggleAudio() {
+  async function setPlayback(playing) {
     if (busy) return;
     busy = true;
     audioError.hidden = true;
     try {
-      if (audio.playing) await audio.pause();
-      else await audio.play();
+      if (playing) await audio.play();
+      else await audio.pause();
     } catch {
       audioError.textContent = "Audio could not start. Try Play Audio again in a Web Audio–enabled browser.";
       audioError.hidden = false;
@@ -108,7 +108,12 @@
     savePreset();
   });
 
-  const lightning = () => scene.triggerLightning({ manual: true });
+  const toggleAudio = () => setPlayback(!audio.playing);
+  const lightning = async () => {
+    if (busy) return;
+    if (!audio.playing) await setPlayback(true);
+    scene.triggerLightning({ manual: true });
+  };
   startButton.addEventListener("click", toggleAudio);
   transport.addEventListener("click", toggleAudio);
   hideButton.addEventListener("click", toggleControls);

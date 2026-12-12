@@ -110,6 +110,7 @@ class RainyWindowAudio {
     rain.start();
 
     this.thunderNoise = this.noise(10, 1, "brown");
+    this.thunderCrack = this.noise(1.4, 1, "pink");
     this.clickNoise = this.impulse(0.038, 6);
     this.createPadEffects();
     this.syncLevels();
@@ -159,7 +160,7 @@ class RainyWindowAudio {
     this.rainBus.gain.setTargetAtTime(rain ** 0.9 * 0.92, time, 0.05);
     this.rainBand.frequency.setTargetAtTime(470 + 1920 * rain, time, 0.12);
     this.rainLow.frequency.setTargetAtTime(1600 + 4300 * rain, time, 0.12);
-    this.thunderBus.gain.setTargetAtTime(thunder ** 1.3, time, 0.07);
+    this.thunderBus.gain.setTargetAtTime(thunder * (2.8 - 1.35 * thunder), time, 0.07);
     this.vinylBus.gain.setTargetAtTime(vinyl ** 1.25 * 0.36, time, 0.07);
     this.ambientBus.gain.setTargetAtTime(ambient ** 1.25 * 0.67, time, 0.09);
   }
@@ -173,14 +174,14 @@ class RainyWindowAudio {
     source.buffer = this.thunderNoise;
     source.playbackRate.value = 0.77 + Math.random() * 0.18;
     const high = this.filter("highpass", 27);
-    const low = this.filter("lowpass", 240, 0.6);
-    low.frequency.setValueAtTime(240, at);
-    low.frequency.exponentialRampToValueAtTime(62, at + length * 0.78);
+    const low = this.filter("lowpass", 440, 0.6);
+    low.frequency.setValueAtTime(440, at);
+    low.frequency.exponentialRampToValueAtTime(95, at + length * 0.78);
     const envelope = this.gain(0);
     envelope.gain.setValueAtTime(0.001, at);
-    envelope.gain.linearRampToValueAtTime(1.12, at + 0.15);
-    envelope.gain.exponentialRampToValueAtTime(0.39, at + 0.65);
-    envelope.gain.linearRampToValueAtTime(0.72, at + 1.07);
+    envelope.gain.linearRampToValueAtTime(1.12, at + 0.11);
+    envelope.gain.exponentialRampToValueAtTime(0.48, at + 0.65);
+    envelope.gain.linearRampToValueAtTime(0.78, at + 1.07);
     envelope.gain.exponentialRampToValueAtTime(0.001, at + length);
     const pan = context.createStereoPanner();
     pan.pan.setValueAtTime(direction, at);
@@ -188,6 +189,23 @@ class RainyWindowAudio {
     source.connect(high).connect(low).connect(envelope).connect(pan).connect(this.thunderBus);
     source.start(at, Math.random());
     source.stop(at + length);
+
+    // Give the strike a short, brighter attack that small speakers can reproduce.
+    const crack = context.createBufferSource();
+    crack.buffer = this.thunderCrack;
+    crack.playbackRate.value = 0.86 + Math.random() * 0.26;
+    const crackHigh = this.filter("highpass", 150);
+    const crackLow = this.filter("lowpass", 1800);
+    crackLow.frequency.setValueAtTime(1800, at);
+    crackLow.frequency.exponentialRampToValueAtTime(370, at + 0.55);
+    const crackEnvelope = this.gain(0);
+    crackEnvelope.gain.setValueAtTime(0, at);
+    crackEnvelope.gain.linearRampToValueAtTime(1.6, at + 0.026);
+    crackEnvelope.gain.exponentialRampToValueAtTime(0.38, at + 0.18);
+    crackEnvelope.gain.exponentialRampToValueAtTime(0.001, at + 0.85);
+    crack.connect(crackHigh).connect(crackLow).connect(crackEnvelope).connect(pan);
+    crack.start(at);
+    crack.stop(at + 0.9);
   }
 
   crackle(at) {

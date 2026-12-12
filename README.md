@@ -16,7 +16,7 @@ For GitHub Pages, use **Settings → Pages**, choose **Deploy from a branch**, a
 | --- | --- | --- |
 | Play / pause | Space | Starts or pauses the soundscape. The window scene continues to animate. |
 | Hide / show UI | H | Fills the viewport with the scene. Touch devices expose a Show UI button. |
-| Trigger Lightning | L | Flashes over the skyline. If audio is playing, thunder follows after a short delay. |
+| Trigger Lightning | L | Starts or resumes audio if needed, then flashes over the skyline. Thunder follows within about a second. |
 | Master Volume | | Sets the overall output. |
 | Rain Intensity | | Changes the rain's volume and tone, and the number of visible streaks and droplets. |
 | Thunder | | Sets the level of the delayed rumble. |
@@ -28,6 +28,6 @@ The browser saves levels and the selected theme locally when storage is availabl
 
 ## How the soundscape works
 
-Web Audio generates every signal locally. Filtered pink and brown noise loops provide rain. Each lightning flash schedules low-pass rumble with a changing envelope and stereo position, so the sound arrives after the flash and rolls away. Short filtered noise bursts create vinyl clicks at irregular intervals. Pairs of detuned sine and triangle oscillators fade in and out across randomized D-major voicings and pentatonic upper notes. Cross-fed stereo delays and a generated convolution impulse give the pad space. Each layer has its own gain before the master output compressor.
+Web Audio generates every signal locally. Filtered pink and brown noise loops provide rain. Each lightning flash schedules a bright crack and a deep stereo rumble, so the sound arrives after the flash and rolls away. Short filtered noise bursts create vinyl clicks at irregular intervals. Pairs of detuned sine and triangle oscillators fade in and out across randomized D-major voicings and pentatonic upper notes. Cross-fed stereo delays and a generated convolution impulse give the pad space. Each layer has its own gain before the master output compressor.
 
 Canvas draws the skyline from a seeded generator and animates the rain, droplets, tower beacons, and mug steam over the scene. The same skyline stays in place as you switch palettes.

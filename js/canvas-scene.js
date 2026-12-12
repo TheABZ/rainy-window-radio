@@ -327,7 +327,8 @@ class RainyWindowScene {
     this.flashAt = now;
     this.flashX = Math.floor(this.random(182, 386));
     this.nextFlash = now + this.random(28000, 61000);
-    this.onLightning(this.random(0.9, 3.1), (this.flashX / this.width - 0.5) * 1.6);
+    const delay = manual ? this.random(0.6, 1.0) : this.random(0.9, 3.1);
+    this.onLightning(delay, (this.flashX / this.width - 0.5) * 1.6);
   }
 
   tick(now) {
