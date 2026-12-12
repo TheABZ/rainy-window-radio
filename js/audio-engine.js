@@ -97,9 +97,12 @@ class RainyWindowAudio {
     this.thunderBus = this.gain(0);
     this.vinylBus = this.gain(0);
     this.ambientBus = this.gain(0);
-    for (const bus of [this.rainBus, this.thunderBus, this.vinylBus, this.ambientBus]) {
-      bus.connect(this.master);
+    this.background = this.gain();
+    for (const bus of [this.rainBus, this.vinylBus, this.ambientBus]) {
+      bus.connect(this.background);
     }
+    this.background.connect(this.master);
+    this.thunderBus.connect(this.master);
 
     const rain = context.createBufferSource();
     rain.buffer = this.noise(5.4, 2, "rain");
@@ -150,7 +153,13 @@ class RainyWindowAudio {
 
   setLevel(name, value) {
     this.levels[name] = value;
-    if (this.context) this.syncLevels();
+    if (!this.context) return;
+    this.syncLevels();
+    if (value === 0 && (name === "thunder" || name === "master")) {
+      const time = this.context.currentTime;
+      this.background.gain.cancelScheduledValues(time);
+      this.background.gain.setTargetAtTime(1, time, 0.08);
+    }
   }
 
   syncLevels() {
@@ -166,9 +175,16 @@ class RainyWindowAudio {
   }
 
   thunder(delay, direction) {
-    if (!this.playing) return;
+    if (!this.playing || this.levels.thunder === 0 || this.levels.master === 0) return false;
     const context = this.context;
     const at = context.currentTime + delay;
+    // Lower the competing layers around the crack, then bring them back under the tail.
+    const duckAt = Math.max(context.currentTime, at - 0.1);
+    const background = this.background.gain;
+    const floor = 1 - 0.82 * Math.min(1, this.levels.thunder / 0.35);
+    background.cancelScheduledValues(duckAt);
+    background.setTargetAtTime(floor, duckAt, 0.035);
+    background.setTargetAtTime(1, at + 0.55, 0.62);
     const length = 5.1 + Math.random() * 3.3;
     const source = context.createBufferSource();
     source.buffer = this.thunderNoise;
@@ -206,6 +222,7 @@ class RainyWindowAudio {
     crack.connect(crackHigh).connect(crackLow).connect(crackEnvelope).connect(pan);
     crack.start(at);
     crack.stop(at + 0.9);
+    return true;
   }
 
   crackle(at) {

@@ -7,10 +7,10 @@
   <meta name="description" content="A procedural rainy-night window and a live ambient sound mixer.">
   <title>Rainy Window Radio</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/audio-engine.js"></script>
-  <script defer src="js/canvas-scene.js"></script>
-  <script defer src="js/main.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <script defer src="js/audio-engine.js?v=2"></script>
+  <script defer src="js/canvas-scene.js?v=2"></script>
+  <script defer src="js/main.js?v=2"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -79,8 +79,8 @@
             <input id="rain" type="range" min="0" max="100" value="65">
           </div>
           <div class="level">
-            <div class="level-title"><label for="thunder"><svg class="icon"><use href="#icon-bolt"/></svg> Thunder</label><output for="thunder">35%</output></div>
-            <input id="thunder" type="range" min="0" max="100" value="35">
+            <div class="level-title"><label for="thunder"><svg class="icon"><use href="#icon-bolt"/></svg> Thunder</label><output for="thunder">50%</output></div>
+            <input id="thunder" type="range" min="0" max="100" value="50">
           </div>
           <div class="level">
             <div class="level-title"><label for="vinyl"><svg class="icon"><use href="#icon-vinyl"/></svg> Vinyl Crackle</label><output for="vinyl">20%</output></div>
@@ -104,7 +104,8 @@
             <svg class="icon"><use href="#icon-chevron"/></svg>
           </div>
         </div>
-        <button class="button lightning-button" id="lightning" type="button"><svg class="icon"><use href="#icon-bolt"/></svg> Trigger Lightning <kbd>L</kbd></button>
+        <button class="button lightning-button" id="lightning" type="button" aria-describedby="thunder-status"><svg class="icon"><use href="#icon-bolt"/></svg> Trigger Lightning <kbd>L</kbd></button>
+        <p id="thunder-status" role="status"></p>
         <button class="button transport" id="transport" type="button"><svg class="icon"><use id="transport-icon" href="#icon-play"/></svg><span id="transport-label">Play Audio</span><kbd>Space</kbd></button>
         <p id="audio-error" role="status" hidden></p>
       </aside>

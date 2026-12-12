@@ -80,6 +80,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 0; bo
 select { appearance: none; width: 100%; height: 36px; padding: 0 28px 0 28px; border: 1px solid #44364a; border-radius: 7px; background: #27202e; font-size: 12px; cursor: pointer; }
 .lightning-button, .transport { width: 100%; justify-content: flex-start; }
 .lightning-button kbd, .transport kbd { margin-left: auto; }
+#thunder-status { min-height: 15px; margin-top: 4px; color: var(--muted); font-size: 11px; }
 .transport { margin-top: 8px; color: var(--accent-text); background: var(--accent); border-color: transparent; }
 .transport:hover { background: #ffd0bb; border-color: transparent; }
 .transport kbd { color: #3e2530; background: #2e172018; border-color: #4c283459; }

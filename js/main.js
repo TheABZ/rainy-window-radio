@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const defaults = { master: 75, rain: 65, thunder: 35, vinyl: 20, ambient: 45, theme: "midnight" };
+  const defaults = { master: 75, rain: 65, thunder: 50, vinyl: 20, ambient: 45, theme: "midnight" };
   const storageKey = "rainy-window-radio:preset:v1";
   const preset = { ...defaults };
   try {
@@ -33,13 +33,35 @@
   const hideButton = byId("hide-controls");
   const restoreButton = byId("restore-controls");
   const audioError = byId("audio-error");
+  const thunderStatus = byId("thunder-status");
   const theme = byId("theme");
   const levelNames = ["master", "rain", "thunder", "vinyl", "ambient"];
   const levels = Object.fromEntries(levelNames.map(name => [name, preset[name] / 100]));
   const audio = new RainyWindowAudio(levels, syncAudio);
-  const scene = new RainyWindowScene(byId("scene"), preset.theme, (delay, direction) => audio.thunder(delay, direction));
+  const scene = new RainyWindowScene(byId("scene"), preset.theme, onLightning);
   let everPlayed = false;
   let busy = false;
+  let strikeTimer;
+  let strikeMessage = "";
+
+  function updateThunderStatus() {
+    let message = strikeMessage;
+    if (preset.master === 0) message = "Master volume is muted.";
+    else if (preset.thunder === 0) message = "Thunder is muted.";
+    if (thunderStatus.textContent !== message) thunderStatus.textContent = message;
+  }
+
+  function onLightning(delay, direction, manual) {
+    const scheduled = audio.thunder(delay, direction);
+    if (!manual || !scheduled) return;
+    clearTimeout(strikeTimer);
+    strikeMessage = "Thunder follows the flash…";
+    updateThunderStatus();
+    strikeTimer = setTimeout(() => {
+      strikeMessage = "";
+      updateThunderStatus();
+    }, 2400);
+  }
 
   function syncAudio() {
     const playing = audio.playing;
@@ -49,6 +71,11 @@
     byId("transport-icon").setAttribute("href", playing ? "#icon-pause" : "#icon-play");
     byId("audio-indicator").classList.toggle("on", playing);
     byId("audio-status").textContent = playing ? "Audio playing" : everPlayed ? "Audio paused" : "Audio on standby";
+    if (!playing) {
+      clearTimeout(strikeTimer);
+      strikeMessage = "";
+      updateThunderStatus();
+    }
   }
 
   async function setPlayback(playing) {
@@ -95,11 +122,13 @@
       audio.setLevel(name, preset[name] / 100);
       if (name === "rain") scene.rain = preset[name] / 100;
       displayValue();
+      updateThunderStatus();
       savePreset();
     });
   });
 
   scene.rain = levels.rain;
+  updateThunderStatus();
   theme.value = preset.theme;
   updateTheme();
   theme.addEventListener("change", () => {
